@@ -1,0 +1,5 @@
+czas,punkt,opis,restarty_esp,odebrane,wyslane,prr_pct,rssi_mediana,rssi_srednia,rssi_odch,rssi_min,rssi_max
+2026-12-08T15:32:51,B1_zamkniete,"1 sciana, drzwi zamkniete, 2m",0,482,598,80.6,-78.5,-74.6,7.6,-84,-55
+2026-12-08T15:34:41,B1_otwarte,"1 sciana, drzwi otwarte, 4 m",0,447,601,74.4,-75,-74.6,6.7,-85,-58
+2026-12-08T15:36:10,B2_sciany,pietro wyzej,1,388,602,64.5,-84.5,-83.6,5.8,-97,-63
+2026-12-08T15:38:29,B3_dalej,"2 sciany, 8 m",1,452,602,75.1,-76.0,-76.1,6.7,-93,-59
