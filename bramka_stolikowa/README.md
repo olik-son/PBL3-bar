@@ -72,3 +72,7 @@ Uruchomienie z adresem brokera:
 - Automatyczne ponowne łączenie MQTT.
 - Odrzucanie nieaktualnych raportów.
 - Wyświetlanie statystyk co 10 sekund.
+
+## Obsługa błędów
+
+Aby kod zadziałał na urządzeniu należy ustawić hasło do MQTT oraz ustawić automatyczne uruchamianie programu main
