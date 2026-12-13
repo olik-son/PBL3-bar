@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Menu baru i zamawianie napojów do stolika.">
+  <title>PBL3 — Menu baru</title>
+  <link rel="manifest" href="/klient/manifest.webmanifest">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="./app.ts"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" data-panel><img src="/mark.svg" alt="">PBL3 / BAR</a>
+    <nav aria-label="Nawigacja"><a href="#menu">MENU</a><a href="#cart">KOSZYK</a><a href="#last-order">ZAMÓWIENIE</a></nav>
+  </header>
+  <p id="preview-note" class="preview-note" hidden>Podgląd strony — zamówienia i zmiany w bazie są wyłączone.</p>
+  <main>
+    <div class="hero">
+      <img class="hero-photo" src="cocktail.png" alt="Różowy koktajl w kieliszku na marmurowym blacie">
+      <span class="star" aria-hidden="true">✦</span>
+      <div class="hero-copy">
+        <p class="eyebrow">Chwila przy Twoim stoliku</p>
+        <h1>Drink<br> Menu</h1>
+        <div class="tagline">Twój stolik. Twój wybór.</div>
+        <p>Wybierz napoje, a my zajmiemy się resztą.</p>
+        <form id="table-form" class="row">
+          <label for="table-input">Numer stolika</label>
+          <input id="table-input" type="number" min="1" step="1" required inputmode="numeric" placeholder="Numer">
+          <button type="submit">Wybierz stolik</button>
+        </form>
+        <p id="table-message" class="muted" aria-live="polite">Najpierw wybierz swój stolik.</p>
+      </div>
+    </div>
+    <section id="menu">
+      <div class="section-head"><h2>Menu napojów</h2><button id="refresh-menu" type="button">Odśwież menu</button></div>
+      <p id="menu-message" class="message" role="status">Pobieranie menu…</p>
+      <div id="menu-list" class="grid"></div>
+    </section>
+    <div class="split">
+      <section id="cart" class="card">
+        <h2>Twój koszyk</h2>
+        <ul id="cart-list" class="lines"></ul>
+        <p id="total" class="total">Razem: 0,00 zł</p>
+        <button id="send-order" class="primary" type="button" disabled>Zamów</button>
+        <p id="message" class="message" role="status"></p>
+      </section>
+      <section id="last-order" class="card">
+        <h2>Twoje zamówienie</h2>
+        <p id="order-message" class="muted" role="status">Nie masz jeszcze zamówienia.</p>
+        <ul id="order-list" class="lines"></ul>
+      </section>
+    </div>
+  </main>
+  <footer><span>PBL3 / BAR · Zamów do stolika</span><button id="install" type="button" hidden>Zainstaluj aplikację</button></footer>
+</body>
+</html>

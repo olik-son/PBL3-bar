@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>PBL3 — Obsługa baru</title>
+  <link rel="manifest" href="/bar/manifest.webmanifest">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="./app.ts"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" data-panel><img src="/mark.svg" alt="">PBL3 / BAR</a>
+    <nav aria-label="Nawigacja"><a href="#glasses">SZKLANKI</a><a href="#orders">ZAMÓWIENIA</a><a href="#menu">MENU</a></nav>
+  </header>
+  <p id="preview-note" class="preview-note" hidden>Podgląd strony — zamówienia i zmiany w bazie są wyłączone.</p>
+  <main>
+    <div class="hero compact">
+      <div class="hero-copy"><p class="eyebrow">Wszystko pod kontrolą</p><h1>Bar /<br> Obsługa</h1><p>Szklanki, stoliki i zamówienia w jednym miejscu.</p></div>
+      <form id="login-form" class="card form">
+        <h2>Zaloguj się</h2>
+        <label>Login<input id="user" autocomplete="username" required></label>
+        <label>Hasło<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Zaloguj</button>
+        <p id="login-message" class="message" role="status"></p>
+      </form>
+    </div>
+    <div id="dashboard" hidden>
+      <div class="row toolbar">
+        <label>Stolik<input id="table-filter" type="number" min="1" step="1" inputmode="numeric" placeholder="Wszystkie"></label>
+        <button id="refresh" type="button">Odśwież</button>
+        <a class="button" href="../klient/" data-panel target="_blank" rel="noopener">Dodaj zamówienie</a>
+        <button id="logout" type="button">Wyloguj</button>
+      </div>
+      <p id="message" class="message" role="status"></p>
+      <section id="glasses">
+        <div class="section-head"><h2>Stan szklanek</h2><span class="eyebrow">Stolik po stoliku</span></div>
+        <div id="glass-list" class="grid"></div>
+      </section>
+      <section id="orders">
+        <div class="section-head"><h2>Zamówienia</h2><label><input id="show-finished" type="checkbox">Pokaż zakończone</label></div>
+        <div id="order-list" class="grid"></div>
+      </section>
+      <section id="menu">
+        <div class="section-head"><h2>Menu baru</h2><span class="eyebrow">Napoje i ceny</span></div>
+        <div class="split">
+          <form id="menu-form" class="card form">
+            <label>Napój<select id="drink-select"><option value="">Nowy napój</option></select></label>
+            <label>Nazwa<input id="drink-name" maxlength="80" required></label>
+            <label>Cena w zł<input id="drink-price" type="number" min="0" step="0.01" required inputmode="decimal"></label>
+            <label class="check"><input id="drink-available" type="checkbox" checked>Dostępny w menu</label>
+            <button type="submit">Zapisz napój</button>
+            <p id="menu-message" class="message" role="status"></p>
+          </form>
+          <div class="card"><h3>Aktualne menu</h3><ul id="menu-list" class="lines"></ul></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><span>PBL3 / BAR · Panel obsługi</span><button id="install" type="button" hidden>Zainstaluj aplikację</button></footer>
+</body>
+</html>
