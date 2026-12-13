@@ -1,37 +1,20 @@
-#!/usr/bin/env python3
-"""Odbiornik po stronie serwera barowego (PBL3, system IoT baru).
-
-Subskrybuje bar/gateways/+/observations, sprawdza poprawnosc raportow,
-pomija duplikaty (QoS 1 moze dostarczyc wiadomosc ponownie) i co 10 s
-wypisuje statystyki: raporty/s, sredni rozmiar tresci, opoznienie.
-
-Przyklad:
-    python server_rx.py --host localhost --user server
-Haslo: zmienna MQTT_PASS albo pytanie przy starcie.
-"""
-import argparse
 import asyncio
-import getpass
 import json
-import os
+import math
 import time
 from collections import OrderedDict
 
 import aiomqtt
+import database
+import szklanki
+import localization
 
-TOPIC = "bar/gateways/+/observations"
-FIELDS = ["glass_id", "boot_id", "seq", "mass_g", "fill_pct",
-          "battery_pct", "flags", "version", "rssi_dbm", "received_at_ms"]
-STATS_EVERY_S = 10
+from config import TOPIC, VERSION, STATS_EVERY_S, RECONNECT_DELAY, DEDUP_MAX
 
+# ================= WALIDACJA JSON =================
 
-def parse_args():
-    p = argparse.ArgumentParser(description="Odbiornik raportow bramek")
-    p.add_argument("--host", default="localhost", help="adres brokera MQTT")
-    p.add_argument("--port", type=int, default=1883)
-    p.add_argument("--user", default="server", help='uzytkownik MQTT ("" = bez logowania)')
-    p.add_argument("--quiet", action="store_true", help="tylko statystyki, bez kazdego raportu")
-    return p.parse_args()
+FIELDS = ["glass_id", "boot_id", "seq", "mass_g", "flags",
+          "version", "rssi_dbm", "received_at_ms"]
 
 
 def validate(obs) -> str | None:
@@ -41,17 +24,31 @@ def validate(obs) -> str | None:
     for f in FIELDS:
         if f not in obs:
             return f"brak pola {f}"
-        if not isinstance(obs[f], int) or isinstance(obs[f], bool):
+        if f == "mass_g":
+            if type(obs[f]) not in (int, float):
+                return f"pole {f} nie jest liczba"
+            try:
+                if not math.isfinite(obs[f]):
+                    return f"pole {f} nie jest skonczone"
+            except OverflowError:
+                return f"pole {f} poza zakresem"
+        elif not isinstance(obs[f], int) or isinstance(obs[f], bool):
             return f"pole {f} nie jest liczba calkowita"
-    if not 0 <= obs["fill_pct"] <= 100:
-        return "fill_pct poza zakresem 0-100"
+    if obs["version"] != VERSION:
+        return "nieobslugiwana wersja protokolu"
+    for f, maximum in (("glass_id", 0xFFFFFFFF), ("boot_id", 0xFFFF),
+                       ("seq", 0xFFFF), ("flags", 0xFF)):
+        if not 0 <= obs[f] <= maximum:
+            return f"pole {f} poza zakresem"
     return None
 
+
+# ================= DEDUPLIKACJA MQTT =================
 
 class Dedup:
     """Pamieta ostatnie klucze (bramka, szklanka, sesja, seq) i rozpoznaje powtorzenia."""
 
-    def __init__(self, size: int = 10_000):
+    def __init__(self, size: int = DEDUP_MAX):
         self.seen: OrderedDict = OrderedDict()
         self.size = size
 
@@ -63,6 +60,8 @@ class Dedup:
             self.seen.popitem(last=False)
         return False
 
+
+# ================= KOMUNIKACJA MQTT =================
 
 async def run(a, password):
     dedup = Dedup()
@@ -98,6 +97,14 @@ async def run(a, password):
                         print(f"DUPLIKAT pominiety: bramka {gateway}, szklanka {obs['glass_id']}, seq {obs['seq']}")
                         continue
 
+                    async with szklanki.state_lock:
+                        szklanki.update(obs["glass_id"], obs["mass_g"], obs["received_at_ms"])
+                        localization.update(obs["glass_id"], gateway, obs["rssi_dbm"], obs["received_at_ms"])
+                        glass = szklanki.glasses[obs["glass_id"]]
+                        location = localization.locations.get(obs["glass_id"], {})
+                        await database.save_glass(
+                            obs["glass_id"], glass["mass_g"], glass["tare_g"], glass["received_at_ms"],
+                            location.get("table_id"), location.get("manual_table_id"))
                     total["ok"] += 1
                     latency_ms = int(time.time() * 1000) - obs["received_at_ms"]
                     win_n += 1
@@ -105,7 +112,7 @@ async def run(a, password):
                     win_lat += latency_ms
                     if not a.quiet:
                         print(f"bramka {gateway} | szklanka {obs['glass_id']:>3} | "
-                              f"{obs['fill_pct']:>3}% ({obs['mass_g']} g) | "
+                              f"Masa: {obs['mass_g']:.2f} g | "
                               f"RSSI {obs['rssi_dbm']} dBm | seq {obs['seq']} | "
                               f"opoznienie {latency_ms} ms")
 
@@ -117,20 +124,5 @@ async def run(a, password):
                         win_n = win_bytes = win_lat = 0
                         win_start = time.monotonic()
         except aiomqtt.MqttError as e:
-            print(f"Brak polaczenia z brokerem ({e}), ponowna proba za 3 s...")
-            await asyncio.sleep(3)
-
-
-def main():
-    a = parse_args()
-    password = None
-    if a.user:
-        password = os.environ.get("MQTT_PASS") or getpass.getpass(f"Haslo MQTT dla {a.user}: ")
-    try:
-        asyncio.run(run(a, password))
-    except KeyboardInterrupt:
-        print("\nZatrzymano.")
-
-
-if __name__ == "__main__":
-    main()
+            print(f"Brak polaczenia z brokerem ({e}), ponowna proba za {RECONNECT_DELAY} s...")
+            await asyncio.sleep(RECONNECT_DELAY)

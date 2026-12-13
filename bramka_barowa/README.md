@@ -1,0 +1,87 @@
+# Bramka barowa
+
+Centralny serwer systemu PBL3 odbiera obserwacje z bramek stolikowych przez MQTT.
+
+## Struktura katalogu
+
+- main.py – uruchamianie MQTT i API oraz odtwarzanie stanu z bazy.
+- config.py – parametry MQTT i konfiguracja programu.
+- mqtt.py – odbiór JSON, walidacja v2, deduplikacja QoS 1, statystyki i ponowne łączenie.
+- localization.py – lokalizacja RSSI i ręczna korekta stolika.
+- szklanki.py – tara, napełnienie i aktualność pomiaru.
+- database.py – PostgreSQL: ostatni stan szklanek, menu i zamówienia.
+- api.py – API REST we Flasku dla webówek klienta i obsługi.
+- requirements.txt – zależności działającego odbiornika.
+- README.md – dokumentacja.
+
+## Komunikacja MQTT
+
+- MQTT 5, QoS 1, port 1883 (lokalne testy, bez TLS).
+- Temat: bar/gateways/+/observations.
+- Domyślny użytkownik: server.
+- Hasło: zmienna środowiskowa MQTT_PASS lub pytanie przy uruchomieniu.
+- Protokół danych: v2, masa jest liczbą, również ujemną.
+
+Przykładowy raport:
+
+```json
+{"glass_id":1,"boot_id":27220,"seq":3761,"mass_g":-144.67,"flags":0,"version":2,"rssi_dbm":-68,"received_at_ms":1797187012789}
+```
+
+Deduplikacja MQTT działa w pamięci na kluczu (gateway_id, glass_id, boot_id, seq).
+Raporty z różnych bramek nie są łączone, ponieważ ich RSSI jest potrzebne do lokalizacji.
+Deduplikacja BLE, dekodowanie ramek i odrzucanie zaległej kolejki pozostają po stronie bramki stolikowej.
+Statystyki odbiornika są wypisywane po nadejściu poprawnego raportu, gdy minęło co najmniej 10 s od poprzedniego podsumowania.
+Pomiar opóźnienia wymaga zsynchronizowanych zegarów urządzeń.
+
+## Instalacja i uruchomienie
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+Wymagany jest działający broker Mosquitto oraz konto MQTT z uprawnieniami do subskrypcji obserwacji.
+Adres brokera można zmienić przez `--host`.
+Do testu lokalnego bez logowania: `python main.py --user ""` (tylko gdy broker dopuszcza anonimowy dostęp).
+Hasła nie zapisujemy w repozytorium.
+
+## Baza i logowanie
+
+PostgreSQL musi mieć bazę `bar_server` i użytkownika `pbl3` na `localhost`.
+Program tworzy brakujące tabele, ale nie zakłada samej bazy ani użytkownika.
+W pliku `bramka_barowa/.env` uzupełnij `MQTT_PASS`, `DATABASE_PASSWORD`,
+`STAFF_USER` i `STAFF_PASSWORD`. Plik jest wykluczony z Gita.
+
+## API
+
+API działa pod `localhost:8000`. Endpointy obsługi wymagają wspólnego loginu i hasła przez HTTP Basic.
+Udostępnienie aplikacji przez HTTPS będzie osobnym krokiem.
+Flask współpracuje z asynchroniczną bazą i MQTT przez adapter `WsgiToAsgi`
+([opis w dokumentacji Flask](https://flask.palletsprojects.com/en/stable/deploying/asgi/)).
+
+- `GET /api/menu` – dostępne napoje; ceny są w groszach.
+- `POST /api/orders` – zapis danych zamówienia z webówki; nagłówek `Idempotency-Key` zawiera UUID wygenerowany w webówce.
+- `GET /api/orders/{order_id}` – odczyt konkretnego zamówienia; jego UUID jest kluczem dostępu klienta.
+- `GET /api/bar/orders` – zamówienia dla obsługi.
+- `PATCH /api/order-items/{item_id}/status` – zapis statusu wskazanego przez obsługę.
+- `GET`, `POST /api/bar/menu` – pełne menu i dodawanie napoju.
+- `PUT /api/bar/menu/{drink_id}` – edycja napoju, ceny i dostępności.
+- `GET /api/glasses` – stan wszystkich szklanek.
+- `GET /api/tables/{table_id}/glasses` – szklanki danego stolika.
+- `POST /api/glasses/{glass_id}/tare` – zapis aktualnej masy jako tary.
+- `PATCH /api/glasses/{glass_id}/table` – ręczna korekta stolika; `table_id: null` przywraca automat.
+
+Koszyk i kolejność zmian statusów obsługuje webówka. API zapisuje zamówienia i sprawdza
+format danych, dostępność napojów oraz ceny z bazy. Ponowienie tego samego żądania z tym samym
+kluczem nie tworzy drugiego zamówienia. Lista endpointów jest opisana powyżej.
+
+## Kolejne etapy
+
+Webówki klienta i obsługi, uruchomienie usług na Raspberry Pi, test z bramką stolikową,
+autostart i zabezpieczenia MQTT
+(ACL oraz TLS przed wdrożeniem sieciowym).
+
+Płatności nie należą do zakresu funkcjonalności serwera.
