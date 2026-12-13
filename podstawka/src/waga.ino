@@ -4,8 +4,8 @@
 
 // ================= KONFIGURACJA =================
 
-float mMin = 1971.0;  // Pusta szklanka [g]
-float mMax = 2202.3;  // Pelna szklanka [g]
+const float MIN_WEIGHT = 1971.0;  // Pusta szklanka [g]
+const float MAX_WEIGHT = 2202.3;  // Pelna szklanka [g]
 
 const int PIN_SDA = SDA;
 const int PIN_SCL = SCL;
