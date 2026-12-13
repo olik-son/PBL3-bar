@@ -70,6 +70,14 @@ async def init_database():
     # Tworzymy brakujace tabele w istniejacej bazie PostgreSQL.
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
+    # Przykladowe napoje dodajemy tylko przy pustym menu; potem edytuje je obsluga.
+    async with Session.begin() as session:
+        if await session.scalar(select(Drink.drink_id).limit(1)) is None:
+            session.add_all([
+                Drink(name="Sok pomarańczowy", price_grosz=1200),
+                Drink(name="Sok jabłkowy", price_grosz=1200),
+                Drink(name="Sok arbuzowy", price_grosz=1500),
+            ])
 
 
 async def close_database():

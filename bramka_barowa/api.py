@@ -1,9 +1,10 @@
 import json
 import secrets
 import time
+from pathlib import Path
 from uuid import UUID
 
-from flask import Blueprint, Flask, abort, request
+from flask import Blueprint, Flask, abort, request, send_from_directory
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
@@ -263,6 +264,34 @@ async def set_table(glass_id):
                             location["table_id"], table_id)
         localization.set_manual_table(glass_id, table_id)
         return glass_data(glass_id)
+
+
+# ================= PLIKI APLIKACJI PWA =================
+
+readers_dir = Path(__file__).resolve().parent.parent / "odbiorniki" / "dist"
+
+
+@app.get("/<filename>")
+def shared_file(filename):
+    if filename not in ("mark.svg", "leaves.svg", "icon-192.png", "icon-512.png"):
+        abort(404)
+    return send_from_directory(readers_dir, filename)
+
+
+@app.get("/assets/<path:filename>")
+def built_file(filename):
+    return send_from_directory(readers_dir / "assets", filename)
+
+
+@app.get("/<panel>/", defaults={"filename": "index.html"})
+@app.get("/<panel>/<path:filename>")
+def panel_file(panel, filename):
+    if panel not in ("klient", "bar"):
+        abort(404)
+    if not (readers_dir / panel / "index.html").exists():
+        abort(503, description="Najpierw wykonaj npm run build w katalogu odbiorniki.")
+    mimetype = "application/manifest+json" if filename == "manifest.webmanifest" else None
+    return send_from_directory(readers_dir / panel, filename, mimetype=mimetype)
 
 
 app.register_blueprint(staff)

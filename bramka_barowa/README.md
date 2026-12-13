@@ -78,9 +78,31 @@ Koszyk i kolejność zmian statusów obsługuje webówka. API zapisuje zamówien
 format danych, dostępność napojów oraz ceny z bazy. Ponowienie tego samego żądania z tym samym
 kluczem nie tworzy drugiego zamówienia. Lista endpointów jest opisana powyżej.
 
+## Webówki
+
+- `http://localhost:8000/klient/` – wybór stolika, menu, koszyk i status ostatniego zamówienia.
+- `http://localhost:8000/bar/` – wspólne logowanie obsługi, szklanki, tarowanie, korekta stolika, zamówienia i edycja menu.
+
+Źródła TypeScript są w `odbiorniki/klient` i `odbiorniki/bar`.
+Przed uruchomieniem serwera wykonaj `npm install` i `npm run build` w `odbiorniki/`.
+Flask udostępnia wynik z `odbiorniki/dist` razem z API.
+Webówki wymagają połączenia z serwerem i nie mają trybu offline.
+Statusy odświeżają się co 3 sekundy. Obsługa wybiera kolejne etapy i może anulować
+pozycję nową, przygotowywaną lub gotową. Zakończone pozycje nie mają przycisków zmiany statusu.
+
+Przy pustym menu program doda trzy przykładowe napoje: sok pomarańczowy za 12 zł,
+sok jabłkowy za 12 zł i sok arbuzowy za 15 zł. Nazwy, ceny i dostępność można zmieniać w panelu obsługi.
+Opis frontendu jest w `odbiorniki/README.md`.
+
+## Podgląd samej strony bez serwera
+
+W `odbiorniki/` wykonaj `npm install` i `npm run dev`.
+Otwórz `http://localhost:8080/klient/?podglad=1` lub `http://localhost:8080/bar/?podglad=1`.
+Ten wariant nie potrzebuje PostgreSQL, MQTT ani uruchamiania Pythona.
+
 ## Kolejne etapy
 
-Webówki klienta i obsługi, uruchomienie usług na Raspberry Pi, test z bramką stolikową,
+Uruchomienie usług na Raspberry Pi, test z bramką stolikową,
 autostart i zabezpieczenia MQTT
 (ACL oraz TLS przed wdrożeniem sieciowym).
 
