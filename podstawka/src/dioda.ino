@@ -1,3 +1,5 @@
+const uint8_t REG_LED = 0x30;
+
 // ================= DIODA RGB =================
 
 void setLED(uint8_t r, uint8_t g, uint8_t b) {
@@ -5,11 +7,6 @@ void setLED(uint8_t r, uint8_t g, uint8_t b) {
     writeReg(REG_LED, color, 3);
 }
 
-void updateLED(int fill) {
-    if (fill > 50)
-        setLED(0, 20, 0);
-    else if (fill > 20)
-        setLED(20, 12, 0);
-    else
-        setLED(20, 0, 0);
+void updateLED() {
+    setLED(20, 3, 12);
 }

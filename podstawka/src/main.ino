@@ -5,7 +5,6 @@
 extern const int PIN_SDA;
 extern const int PIN_SCL;
 extern const unsigned long INTERVAL;
-extern const float MIN_WEIGHT;
 
 // ================= INICJALIZACJA =================
 
@@ -14,6 +13,7 @@ void setup() {
     Wire.begin(PIN_SDA, PIN_SCL, 100000);
 
     bleSetup();
+    updateLED();
 
     Serial.println("Uruchomiono podstawke");
 }
@@ -21,6 +21,8 @@ void setup() {
 // ================= GLOWNA PETLA =================
 
 void loop() {
+    updateLED();
+
     float weight = getWeight();
 
     if (!isfinite(weight)) {
@@ -29,14 +31,9 @@ void loop() {
         return;
     }
 
-    int fill = getFillPercent(weight);
+    sendFrame(weight);
 
-    updateLED(fill);
-
-    sendFrame(weight - MIN_WEIGHT, fill);
-
-    Serial.printf("Masa: %.2f g | Napelnienie: %d%%\n",
-                  weight, fill);
+    Serial.printf("Masa: %.2f g\n", weight);
 
     delay(INTERVAL);
 }

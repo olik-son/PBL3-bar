@@ -4,16 +4,11 @@
 
 // ================= KONFIGURACJA =================
 
-const float MIN_WEIGHT = 1971.0;  // Pusta szklanka [g]
-const float MAX_WEIGHT = 2202.3;  // Pelna szklanka [g]
-
 const int PIN_SDA = SDA;
 const int PIN_SCL = SCL;
 
 const uint8_t ADDR = 0x26;
-
 const uint8_t REG_WEIGHT = 0x10;
-const uint8_t REG_LED = 0x30;
 
 const unsigned long INTERVAL = 500;
 
@@ -44,7 +39,7 @@ bool writeReg(uint8_t reg, const uint8_t *buf, uint8_t len) {
     return Wire.endTransmission() == 0;
 }
 
-// ================= OBSŁUGA WAGI =================
+// ================= OBSLUGA WAGI =================
 
 float getWeight() {
     uint8_t buf[4];
@@ -56,16 +51,3 @@ float getWeight() {
 
     return weight;
 }
-
-// ================= NAPEŁNIENIE =================
-
-int getFillPercent(float weight) {
-    float fill = 100.0 * (weight - MIN_WEIGHT)
-                       / (MAX_WEIGHT - MIN_WEIGHT);
-
-    return constrain((int)roundf(fill), 0, 100);
-}
-
-
-
-

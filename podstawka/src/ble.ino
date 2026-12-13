@@ -1,16 +1,21 @@
+
 #include <BLE.h>
 
-// ---- ustawienia ----
+// ================= KONFIGURACJA =================
+
 const uint32_t GLASS_ID = 1;
 const uint16_t INTERVAL_MS = 1000;
 const uint16_t COMPANY_ID = 0xFFFF;
-const uint8_t VERSION = 1;
+const uint8_t VERSION = 2;
 
 BLEAdvertising adv;
+
 uint16_t bootId;
 uint16_t seq = 0;
 uint32_t lastSend = 0;
 bool firstFrame = true;
+
+// ================= KODOWANIE DANYCH =================
 
 // Zapis 16 bitow (little-endian)
 static void put16(uint8_t *p, uint16_t v) {
@@ -26,7 +31,9 @@ static void put32(uint8_t *p, uint32_t v) {
     p[3] = (v >> 24) & 0xFF;
 }
 
-void sendFrame(float massG, int fill) {
+// ================= NADAWANIE BLE =================
+
+void sendFrame(float massG) {
 
     if (!firstFrame && millis() - lastSend < INTERVAL_MS)
         return;
@@ -41,17 +48,18 @@ void sendFrame(float massG, int fill) {
     put32(&d[0], GLASS_ID);
     put16(&d[4], bootId);
     put16(&d[6], seq);
-    put16(&d[8], (uint16_t)roundf(constrain(massG, 0.0f, 65535.0f)));
 
-    d[10] = constrain(fill, 0, 100);
-    d[11] = 100;      // bateria - tymczasowo
+    // Zmierzona masa jako float (4 bajty)
+    memcpy(&d[8], &massG, 4);
+
     d[12] = 0;        // flags
     d[13] = VERSION;
-    // d[14..15] = rezerwa (zera)
+    // d[14..15] = rezerwa
 
     const uint8_t flagsAd[3] = {0x02, 0x01, 0x06};
 
     BLEAdvertisementData data;
+
     data.addRaw(flagsAd, sizeof(flagsAd));
     data.setManufacturerData(COMPANY_ID, d, sizeof(d));
 
@@ -60,6 +68,8 @@ void sendFrame(float massG, int fill) {
     adv.start();
 }
 
+// ================= INICJALIZACJA BLE =================
+
 void bleSetup() {
     bootId = (uint16_t)(esp_random() & 0xFFFF);
 
@@ -67,6 +77,7 @@ void bleSetup() {
     BLE.setPower(0);
 
     adv = BLE.getAdvertising();
+
     adv.setType(BLEAdvType::NonConnectable);
     adv.setScanResponse(false);
     adv.setInterval(INTERVAL_MS, INTERVAL_MS);
