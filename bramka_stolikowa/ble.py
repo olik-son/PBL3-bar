@@ -115,7 +115,7 @@ def create_scanner(a, queue, st):
             "rssi_dbm": adv.rssi,
             "received_at_ms": int(time.time() * 1000)
         }
-
+        
         if queue.full():
             queue.get_nowait()
             st["utracone"] += 1
