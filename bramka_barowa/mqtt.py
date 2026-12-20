@@ -1,6 +1,7 @@
 import asyncio
 import json
 import math
+import ssl
 import time
 from collections import OrderedDict
 
@@ -9,7 +10,7 @@ import database
 import szklanki
 import localization
 
-from config import TOPIC, VERSION, STATS_EVERY_S, RECONNECT_DELAY, DEDUP_MAX
+from config import TOPIC, VERSION, STATS_EVERY_S, RECONNECT_DELAY, DEDUP_MAX, MQTT_CA
 
 # ================= WALIDACJA JSON =================
 
@@ -64,6 +65,9 @@ class Dedup:
 # ================= KOMUNIKACJA MQTT =================
 
 async def run(a, password):
+    # Sprawdzamy certyfikat i adres brokera; TLS jest obowiazkowy.
+    tls = ssl.create_default_context(cafile=str(MQTT_CA))
+    tls.minimum_version = ssl.TLSVersion.TLSv1_2
     dedup = Dedup()
     total = {"ok": 0, "dup": 0, "bad": 0}
     win_n = win_bytes = win_lat = 0
@@ -76,6 +80,7 @@ async def run(a, password):
                 password=password if a.user else None,
                 identifier="bar-server",
                 protocol=aiomqtt.ProtocolVersion.V5,
+                tls_context=tls,
             ) as client:
                 await client.subscribe(TOPIC, qos=1)
                 print(f"Polaczono z {a.host}:{a.port}, nasluchuje {TOPIC}")

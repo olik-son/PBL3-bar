@@ -1,5 +1,11 @@
 
 import argparse
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).with_name(".env"))
 
 # ================= KONFIGURACJA BLE =================
 
@@ -8,9 +14,10 @@ VERSION = 2
 
 # ================= KONFIGURACJA MQTT =================
 
-MQTT_HOST = "localhost"
-MQTT_PORT = 1883
+MQTT_HOST = os.environ.get("MQTT_HOST", "localhost")
+MQTT_PORT = 8883
 MQTT_USER = "gateway01"
+MQTT_CA = Path(__file__).with_name("certyfikaty") / "ca.crt"
 
 GATEWAY_ID = "01"
 

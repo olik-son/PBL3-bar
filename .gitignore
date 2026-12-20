@@ -5,6 +5,7 @@
 !.env.sample
 !.env.template
 /podstawka/src/klucze.h
+certyfikaty/
 
 # Python: srodowiska i pliki generowane
 .venv/

@@ -30,6 +30,7 @@ podstawek i przekazuje dane do serwera centralnego przez MQTT.
 # 32 znaki hex (16 bajtów, AES-128-CCM), identyczne jak BLE_KEY_HEX w podstawce.
 BLE_KEY=TWOJ_KLUCZ_32_ZNAKI_HEX
 MQTT_PASS=HASLO_KONTA_GATEWAY01
+MQTT_HOST=IP_RASPBERRY_PI
 ```
 
 ## Odbieranie BLE
@@ -55,7 +56,7 @@ Bramka dodatkowo rejestruje RSSI oraz czas odbioru.
 - Protokół: MQTT 5.
 - QoS: 1.
 - Format danych: JSON.
-- Port: 1883.
+- Port: 8883, wymagany TLS i weryfikacja certyfikatu brokera.
 - Ponowne łączenie: co 3 s.
 - Maksymalna kolejka: 200 raportów.
 - Temat: bar/gateways/{gateway_id}/observations
@@ -67,6 +68,9 @@ Bramka dodatkowo rejestruje RSSI oraz czas odbioru.
     pip install -r requirements.txt
 
 ## Uruchomienie
+
+Najpierw skonfiguruj broker i skopiuj `certyfikaty/ca.crt` zgodnie
+z [instrukcją MQTT](../mqtt/README.md).
 
     python main.py
 

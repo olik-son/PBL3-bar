@@ -1,16 +1,20 @@
 
 import asyncio
 import json
+import ssl
 
 import aiomqtt
 
-from config import RECONNECT_DELAY
+from config import RECONNECT_DELAY, MQTT_CA
 
 
 # ================= KOMUNIKACJA MQTT =================
 
 async def run_mqtt(a, password, queue, st):
 
+    # Sprawdzamy certyfikat i adres brokera; TLS jest obowiazkowy.
+    tls = ssl.create_default_context(cafile=str(MQTT_CA))
+    tls.minimum_version = ssl.TLSVersion.TLSv1_2
     topic = f"bar/gateways/{a.gateway}/observations"
 
     while True:
@@ -24,6 +28,7 @@ async def run_mqtt(a, password, queue, st):
                 password=password if a.user else None,
                 identifier=f"gw-{a.gateway}",
                 protocol=aiomqtt.ProtocolVersion.V5,
+                tls_context=tls,
             ) as client:
 
                 st["connected"] = True

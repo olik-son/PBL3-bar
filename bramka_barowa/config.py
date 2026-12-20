@@ -10,8 +10,9 @@ load_dotenv(Path(__file__).with_name(".env"))
 
 # ================= KONFIGURACJA MQTT =================
 
-MQTT_HOST = "localhost"  # adres brokera MQTT
-MQTT_PORT = 1883  # port brokera MQTT
+MQTT_HOST = os.environ.get("MQTT_HOST", "localhost")  # adres brokera MQTT
+MQTT_PORT = 8883  # MQTT przez TLS
+MQTT_CA = Path(__file__).with_name("certyfikaty") / "ca.crt"
 MQTT_USER = "server"  # uzytkownik serwera w brokerze MQTT
 TOPIC = "bar/gateways/+/observations"  # temat raportow; + oznacza dowolna bramke
 VERSION = 2  # obslugiwana wersja formatu raportu

@@ -16,7 +16,7 @@ Centralny serwer systemu PBL3 odbiera obserwacje z bramek stolikowych przez MQTT
 
 ## Komunikacja MQTT
 
-- MQTT 5, QoS 1, port 1883 (lokalne testy, bez TLS).
+- MQTT 5, QoS 1, port 8883, wymagany TLS i weryfikacja certyfikatu brokera.
 - Temat: bar/gateways/+/observations.
 - Domyślny użytkownik: server.
 - Hasło: zmienna środowiskowa MQTT_PASS lub pytanie przy uruchomieniu.
@@ -44,8 +44,9 @@ python main.py
 ```
 
 Wymagany jest działający broker Mosquitto oraz konto MQTT z uprawnieniami do subskrypcji obserwacji.
-Adres brokera można zmienić przez `--host`.
-Do testu lokalnego bez logowania: `python main.py --user ""` (tylko gdy broker dopuszcza anonimowy dostęp).
+Adres brokera można zmienić przez `MQTT_HOST` w `.env` lub `--host`.
+Certyfikat CA znajduje się w `certyfikaty/ca.crt`.
+Konfiguracja brokera i certyfikatów: [instrukcja MQTT](../mqtt/README.md).
 Hasła nie zapisujemy w repozytorium.
 
 ## Baza i logowanie
@@ -103,7 +104,6 @@ Ten wariant nie potrzebuje PostgreSQL, MQTT ani uruchamiania Pythona.
 ## Kolejne etapy
 
 Uruchomienie usług na Raspberry Pi, test z bramką stolikową,
-autostart i zabezpieczenia MQTT
-(ACL oraz TLS przed wdrożeniem sieciowym).
+autostart i uprawnienia MQTT (ACL).
 
 Płatności nie należą do zakresu funkcjonalności serwera.
