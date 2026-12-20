@@ -31,8 +31,9 @@ Nie otwieraj plikow HTML dwuklikiem ani przez serwer Pythona — zrodla TS obslu
 npm run build
 ```
 
-Gotowe pliki powstaja w `dist/`. Flask udostepnia te pliki pod `localhost:8000/klient/`
-i `localhost:8000/bar/`, bez parametru podgladu. Uruchomienie serwera jest opisane
+Gotowe pliki powstaja w `dist/`. Caddy udostepnia strony przez `https://10.200.77.6/klient/`
+i `https://10.200.77.6/bar/`, bez parametru podgladu, przekazujac zadania do Flask.
+Konfiguracja HTTPS: [instrukcja Caddy](../https/README.md). Uruchomienie serwera jest opisane
 w `bramka_barowa/README.md`. API, baza i MQTT sa potrzebne dopiero w tym wariancie.
 
 Sam wynik kompilacji mozna tez obejrzec bez backendu przez `npm run preview`.

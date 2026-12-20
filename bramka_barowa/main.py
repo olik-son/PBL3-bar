@@ -31,7 +31,9 @@ async def start(a, password):
         # API i odbior MQTT dzialaja razem w jednym procesie.
         # Adapter pozwala Flaskowi korzystac z tej samej petli co baza i MQTT.
         server = uvicorn.Server(uvicorn.Config(
-            WsgiToAsgi(app), host=API_HOST, port=API_PORT, lifespan="off"))
+            WsgiToAsgi(app), host=API_HOST, port=API_PORT, lifespan="off",
+            # Naglowkom HTTPS ufamy tylko od lokalnego proxy Caddy.
+            proxy_headers=True, forwarded_allow_ips="127.0.0.1"))
         tasks = [asyncio.create_task(run(a, password)), asyncio.create_task(server.serve())]
         try:
             done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)

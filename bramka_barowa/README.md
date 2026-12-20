@@ -58,8 +58,9 @@ W pliku `bramka_barowa/.env` uzupełnij `MQTT_PASS`, `DATABASE_PASSWORD`,
 
 ## API
 
-API działa pod `localhost:8000`. Endpointy obsługi wymagają wspólnego loginu i hasła przez HTTP Basic.
-Udostępnienie aplikacji przez HTTPS będzie osobnym krokiem.
+API działa lokalnie pod `127.0.0.1:8000`. Caddy udostępnia strony i API
+przez `https://10.200.77.6`. Endpointy obsługi wymagają wspólnego loginu i hasła przez HTTP Basic.
+Wdrożenie HTTPS: [instrukcja Caddy](../https/README.md).
 Flask współpracuje z asynchroniczną bazą i MQTT przez adapter `WsgiToAsgi`
 ([opis w dokumentacji Flask](https://flask.palletsprojects.com/en/stable/deploying/asgi/)).
 
@@ -81,8 +82,8 @@ kluczem nie tworzy drugiego zamówienia. Lista endpointów jest opisana powyżej
 
 ## Webówki
 
-- `http://localhost:8000/klient/` – wybór stolika, menu, koszyk i status ostatniego zamówienia.
-- `http://localhost:8000/bar/` – wspólne logowanie obsługi, szklanki, tarowanie, korekta stolika, zamówienia i edycja menu.
+- `https://10.200.77.6/klient/` – wybór stolika, menu, koszyk i status ostatniego zamówienia.
+- `https://10.200.77.6/bar/` – wspólne logowanie obsługi, szklanki, tarowanie, korekta stolika, zamówienia i edycja menu.
 
 Źródła TypeScript są w `odbiorniki/klient` i `odbiorniki/bar`.
 Przed uruchomieniem serwera wykonaj `npm install` i `npm run build` w `odbiorniki/`.

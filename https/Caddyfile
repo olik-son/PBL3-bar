@@ -1,0 +1,10 @@
+{
+	# Udostepniamy tylko HTTPS, bez listenera HTTP na porcie 80.
+	auto_https disable_redirects
+}
+
+https://10.200.77.6 {
+	# Caddy generuje i odnawia certyfikat lokalnego CA.
+	tls internal
+	reverse_proxy 127.0.0.1:8000
+}

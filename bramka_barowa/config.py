@@ -44,7 +44,7 @@ DATABASE_PASSWORD = os.environ.get("DATABASE_PASSWORD")  # haslo uzytkownika baz
 
 # ================= KONFIGURACJA API =================
 
-API_HOST = "localhost"  # lokalny adres API; udostepnienie webowki przez HTTPS bedzie osobno
+API_HOST = "127.0.0.1"  # API dostepne lokalnie; HTTPS udostepnia Caddy
 API_PORT = 8000  # port API
 STAFF_USER = os.environ.get("STAFF_USER", "")  # wspolny login obslugi z pliku .env
 STAFF_PASSWORD = os.environ.get("STAFF_PASSWORD", "")  # wspolne haslo obslugi z pliku .env
