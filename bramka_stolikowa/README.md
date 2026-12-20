@@ -9,34 +9,44 @@ podstawek i przekazuje dane do serwera centralnego przez MQTT.
     bramka_stolikowa/
     ├── main.py
     ├── ble.py
+    ├── odszyfrowywanie.py
     ├── mqtt.py
     ├── config.py
+    ├── .env
     ├── requirements.txt
     └── README.md
 
 - main.py – główny program i statystyki.
 - ble.py – odbieranie i dekodowanie komunikatów BLE.
+- odszyfrowywanie.py – odszyfrowanie i sprawdzenie autentyczności AES-CCM.
 - mqtt.py – komunikacja z brokerem MQTT.
 - config.py – parametry konfiguracyjne.
+- .env – klucz BLE i hasło MQTT.
 - requirements.txt – wymagane biblioteki.
+
+### .env
+
+```dotenv
+# 32 znaki hex (16 bajtów, AES-128-CCM), identyczne jak BLE_KEY_HEX w podstawce.
+BLE_KEY=TWOJ_KLUCZ_32_ZNAKI_HEX
+MQTT_PASS=HASLO_KONTA_GATEWAY01
+```
 
 ## Odbieranie BLE
 
 - Company ID: 0xFFFF (testowy).
-- Wersja protokołu: 2.
+- Wersja BLE: 3; wersja raportu MQTT pozostaje 2.
 - Rozmiar danych: 16 B.
 - Kolejność bajtów: little-endian.
-- Format dekodowania: IHHfBB2x.
+- Nagłówek: `<IHH`, następnie zaszyfrowany float i tag AES-CCM.
 
 | Pole | Rozmiar | Opis |
 |---|---|---|
 | glass_id | 4 B | ID szklanki |
-| boot_id | 2 B | ID uruchomienia ESP |
+| boot_id | 2 B | Trwały licznik sesji BLE |
 | seq | 2 B | Numer komunikatu |
-| mass_g | 4 B | Zmierzona masa [g] |
-| flags | 1 B | Flagi statusu |
-| version | 1 B | Wersja protokołu |
-| reserved | 2 B | Rezerwa |
+| mass_g | 4 B | Zaszyfrowana masa [g] |
+| tag | 4 B | Znacznik autentyczności AES-CCM |
 
 Bramka dodatkowo rejestruje RSSI oraz czas odbioru.
 

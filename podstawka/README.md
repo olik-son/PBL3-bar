@@ -9,6 +9,8 @@ podstawka/
 │   ├── main.ino
 │   ├── waga.ino
 │   ├── ble.ino
+│   ├── szyfrowanie.ino
+│   ├── klucze.h
 │   └── dioda.ino
 ├── models/
 │   ├── body.stl
@@ -23,8 +25,19 @@ podstawka/
 - main.ino – inicjalizacja i główna pętla programu.
 - waga.ino – komunikacja I²C i odczyt masy.
 - ble.ino – budowanie i rozgłaszanie komunikatów BLE.
+- szyfrowanie.ino – AES-CCM i zapis licznika sesji w pamięci ESP.
+- klucze.h – klucz BLE.
 - dioda.ino – sterowanie diodą RGB.
 - models/ – modele konstrukcji podstawki do druku 3D.
+
+### src/klucze.h
+
+```cpp
+#pragma once
+
+// 32 znaki hex (16 bajtów, AES-128-CCM), identyczne jak BLE_KEY w bramce.
+const char BLE_KEY_HEX[] = "TWOJ_KLUCZ_32_ZNAKI_HEX";
+```
 
 ## Sygnalizacja LED
 
@@ -59,19 +72,17 @@ bez nawiązywania połączenia z odbiornikiem.
 - Interwał: 1000 ms
 - Company ID: 0xFFFF (testowy)
 - Kolejność bajtów: little-endian
-- Wersja protokołu: 2
+- Wersja BLE: 3 (oznaczenie `BLE3` w nonce, bez osobnego pola w ramce)
 
 ### Zawartość komunikatu
 
 | Pole | Typ | Rozmiar | Opis |
 |---|---|---|---|
 | glass_id | uint32_t | 4 B | ID szklanki |
-| boot_id | uint16_t | 2 B | ID uruchomienia ESP |
+| boot_id | uint16_t | 2 B | Trwały licznik sesji BLE |
 | seq | uint16_t | 2 B | Numer komunikatu |
-| mass_g | float | 4 B | Zmierzona masa [g] |
-| flags | uint8_t | 1 B | Flagi statusu |
-| version | uint8_t | 1 B | Wersja protokołu |
-| reserved | — | 2 B | Rezerwa |
+| mass_g | float | 4 B | Zaszyfrowana masa [g] |
+| tag | — | 4 B | Znacznik autentyczności AES-CCM |
 
 Rozmiar danych: 16 B.
 Rozmiar AD payload z nagłówkami: 23 B.

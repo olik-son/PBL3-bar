@@ -1,5 +1,4 @@
 
-import struct
 import time
 import math
 
@@ -7,23 +6,19 @@ from collections import OrderedDict
 from bleak import BleakScanner
 
 from config import COMPANY_ID, VERSION
-
-# ================= STRUKTURA RAMKI =================
-
-FRAME = struct.Struct("<IHHfBB2x")
+from odszyfrowywanie import odszyfruj, wczytaj_szyfr
 
 
 # ================= DEKODOWANIE =================
 
-def decode(payload: bytes):
+def decode(payload: bytes, cipher):
 
-    if len(payload) != FRAME.size:
+    decoded = odszyfruj(payload, cipher)
+
+    if decoded is None:
         return None
 
-    glass_id, boot_id, seq, mass_g, flags, version = FRAME.unpack(payload)
-
-    if version != VERSION:
-        return None
+    glass_id, boot_id, seq, mass_g = decoded
 
     if not math.isfinite(mass_g):
         return None
@@ -33,8 +28,8 @@ def decode(payload: bytes):
         "boot_id": boot_id,
         "seq": seq,
         "mass_g": mass_g,
-        "flags": flags,
-        "version": version,
+        "flags": 0,
+        "version": VERSION,
     }
 
 
@@ -63,6 +58,7 @@ class Seen:
 
 def create_scanner(a, queue, st):
 
+    cipher = wczytaj_szyfr()
     seen = Seen()
     last_sent = {}
     boot_of = {}
@@ -74,7 +70,7 @@ def create_scanner(a, queue, st):
         if data is None:
             return
 
-        f = decode(data)
+        f = decode(data, cipher)
 
         if f is None:
             return
@@ -94,8 +90,8 @@ def create_scanner(a, queue, st):
         if boot_of.get(gid) not in (None, f["boot_id"]):
 
             print(
-                f"Szklanka {gid}: nowy boot_id "
-                f"{f['boot_id']} (ESP sie zrestartowalo)"
+                f"Szklanka {gid}: nowa sesja BLE "
+                f"{f['boot_id']}"
             )
 
             last_sent.pop(gid, None)

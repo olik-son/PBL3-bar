@@ -6,7 +6,6 @@
 const uint32_t GLASS_ID = 1;
 const uint16_t INTERVAL_MS = 1000;
 const uint16_t COMPANY_ID = 0xFFFF;
-const uint8_t VERSION = 2;
 
 BLEAdvertising adv;
 
@@ -14,6 +13,7 @@ uint16_t bootId;
 uint16_t seq = 0;
 uint32_t lastSend = 0;
 bool firstFrame = true;
+bool bleReady = false;
 
 // ================= KODOWANIE DANYCH =================
 
@@ -35,11 +35,25 @@ static void put32(uint8_t *p, uint32_t v) {
 
 void sendFrame(float massG) {
 
+    if (!bleReady)
+        return;
+
     if (!firstFrame && millis() - lastSend < INTERVAL_MS)
         return;
 
     firstFrame = false;
     lastSend = millis();
+
+    // Po wyczerpaniu numerow ramek rezerwujemy nowa sesje.
+    if (seq == UINT16_MAX) {
+        if (!nextBleSession(bootId)) {
+            bleReady = false;
+            adv.stop();
+            Serial.println("Blad licznika BLE: nadawanie zatrzymane");
+            return;
+        }
+        seq = 0;
+    }
 
     seq++;
 
@@ -49,12 +63,11 @@ void sendFrame(float massG) {
     put16(&d[4], bootId);
     put16(&d[6], seq);
 
-    // Zmierzona masa jako float (4 bajty)
-    memcpy(&d[8], &massG, 4);
-
-    d[12] = 0;        // flags
-    d[13] = VERSION;
-    // d[14..15] = rezerwa
+    if (!szyfruj(massG, d)) {
+        adv.stop();
+        Serial.println("Blad szyfrowania BLE");
+        return;
+    }
 
     const uint8_t flagsAd[3] = {0x02, 0x01, 0x06};
 
@@ -71,7 +84,10 @@ void sendFrame(float massG) {
 // ================= INICJALIZACJA BLE =================
 
 void bleSetup() {
-    bootId = (uint16_t)(esp_random() & 0xFFFF);
+    if (!szyfrowanieSetup() || !nextBleSession(bootId)) {
+        Serial.println("Blad inicjalizacji szyfrowania BLE: sprawdz klucz i pamiec sesji");
+        return;
+    }
 
     BLE.begin();
     BLE.setPower(0);
@@ -82,5 +98,6 @@ void bleSetup() {
     adv.setScanResponse(false);
     adv.setInterval(INTERVAL_MS, INTERVAL_MS);
 
+    bleReady = true;
     Serial.println("Uruchomiono BLE");
 }

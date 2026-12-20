@@ -1,3 +1,5 @@
 
 bleak
 aiomqtt
+cryptography
+python-dotenv
